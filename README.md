@@ -2,6 +2,8 @@
 
 A local PySpark + Delta Lake project that turns Backblaze's daily drive snapshots into replayable reliability tables. It counts the drive-days and failures behind annualized failure rate instead of comparing percentages alone.
 
+**Result:** a full replay of Backblaze's Q1 2026 data (30.6M raw rows, 90 days) matches all 33 models in [Backblaze's published Q1 2026 report](https://www.backblaze.com/blog/backblaze-drive-stats-for-q1-2026/): **30,203,180 drive-days, 1,030 failures, 1.24% AFR**. Raw rows run higher because the archive also holds drives outside the published model cohort. See [reconciliation](docs/reconciliation.md).
+
 ```mermaid
 flowchart LR
   A[Backblaze ZIP] --> B[Daily CSV + SHA-256]
@@ -56,8 +58,12 @@ Run `make verify-quarter` for a checksum-pinned full replay that exits nonzero i
 - The same source can be replayed without adding duplicate bronze rows, even if the manifest write was interrupted. This is a single-writer local pipeline, not distributed exactly-once processing.
 - File-schema changes do not require adding columns to the long SMART table. Bad or ambiguous drive-day records are visible in quarantine.
 - The comparison reports independent count and rate differences. It does not tune the output until the figures match.
-- GitHub Actions is configured for free standard runners in public repos; this ZIP was tested locally, not published. Databricks Free Edition and model training are optional and are not claimed as verified.
+- CI runs the fixture tests on free standard GitHub Actions runners. The full-quarter replay was verified on a Linux VM, not in CI. Databricks Free Edition and model training are optional and are not claimed as verified.
 
 Read the [table contracts](docs/data-contract.md), [architecture](docs/architecture.md), and [design decisions](docs/decisions/001-storage-and-replay.md).
 
-Data: [Backblaze Drive Stats](https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data). No raw telemetry is included. The ZIP contains a small published model-level reference table for reproducibility. Attribute Backblaze when using the data and follow its published terms. This is not a hosted service.
+Data: [Backblaze Drive Stats](https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data). No raw telemetry is included. The repo contains a small published model-level reference table for reproducibility. Attribute Backblaze when using the data and follow its published terms. This is not a hosted service.
+
+## License
+
+Code is MIT licensed. See [LICENSE](LICENSE). Backblaze data stays under Backblaze's own terms.
