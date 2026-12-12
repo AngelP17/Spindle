@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 395" role="img" aria-labelledby="label">
+<title id="label">Backblaze Q1 2026 archive audit: top five observed failure rates</title>
+<rect width="800" height="395" fill="#101c29" rx="18"/>
+<g font-family="system-ui, sans-serif" fill="#e9f5ff">
+<text x="32" y="48" font-size="28" font-weight="700">Spindle | Q1 2026 archive audit</text>
+<text x="32" y="79" font-size="16">30,597,484 rows · 90 days · 33/33 published AFR rows matched</text>
+<text x="32" y="112" fill="#8edbd4" font-size="14">Top five observed AFRs, published model set</text>
+<text x="32" y="164" font-size="14">ST14000NM0138</text>
+<rect x="240" y="146" width="412.00" height="24" fill="#52c8b9" rx="4"/>
+<text x="705" y="164" font-size="15">4.90%</text>
+<text x="32" y="208" font-size="14">ST10000NM0086</text>
+<rect x="240" y="190" width="389.43" height="24" fill="#52c8b9" rx="4"/>
+<text x="705" y="208" font-size="15">4.63%</text>
+<text x="32" y="252" font-size="14">ST12000NM0007</text>
+<rect x="240" y="234" width="386.22" height="24" fill="#52c8b9" rx="4"/>
+<text x="705" y="252" font-size="15">4.59%</text>
+<text x="32" y="296" font-size="14">HUH721212ALN604</text>
+<rect x="240" y="278" width="334.94" height="24" fill="#52c8b9" rx="4"/>
+<text x="705" y="296" font-size="15">3.98%</text>
+<text x="32" y="340" font-size="14">ST16000NM000J</text>
+<rect x="240" y="322" width="303.28" height="24" fill="#52c8b9" rx="4"/>
+<text x="705" y="340" font-size="15">3.61%</text>
+<text x="32" y="374" fill="#adc1cf" font-size="13">Data: Backblaze Drive Stats. Independent ZIP audit; not Spark runtime evidence.</text>
+</g>
+</svg>

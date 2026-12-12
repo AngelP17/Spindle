@@ -1,0 +1,27 @@
+{
+  "mode": "spark_delta_vs_independent_archive",
+  "loaded_days": 90,
+  "models": 33,
+  "outcomes": {
+    "match": 33
+  },
+  "drive_days": 30203180,
+  "failures": 1030,
+  "distinct_drive_counts_match": 33,
+  "spark_run": {
+    "run_id": "4fa92472d14f44c18fd55fa6d8e32265",
+    "from": "2026-01-01",
+    "to": "2026-03-31",
+    "status": "complete",
+    "post_failure_warnings": 0,
+    "reconciliation": {
+      "match": 33
+    }
+  },
+  "bronze_rows_by_month": {
+    "2026-01": 10463270,
+    "2026-02": 9483733,
+    "2026-03": 10650481
+  },
+  "bronze_rows": 30597484
+}

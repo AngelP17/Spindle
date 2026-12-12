@@ -1,0 +1,6 @@
+.venv/bin/python -m ruff check src tests
+All checks passed!
+mkdir -p tmp
+.venv/bin/python -m pytest -q tests -p no:cacheprovider --basetemp=tmp/pytest
+........                                                                 [100%]
+8 passed in 102.30s (0:01:42)

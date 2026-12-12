@@ -1,0 +1,20 @@
+{
+  "archive": {
+    "url": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q1_2026.zip",
+    "sha256": "cad66574292b89bae8ec8370dbb5e90d2e0b45d61341502708df328fdb15ed5c",
+    "bytes": 1312921361
+  },
+  "range": {
+    "from": "2026-01-01",
+    "to": "2026-01-31"
+  },
+  "initial": {
+    "files": 31,
+    "new_rows": 10463270
+  },
+  "rerun": {
+    "files": 31,
+    "skipped_files": 31,
+    "new_rows": 0
+  }
+}

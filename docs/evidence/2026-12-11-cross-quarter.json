@@ -1,0 +1,18 @@
+{
+  "run_id": "10962ab232f5437dbb528ae51e36fb82",
+  "from": "2025-12-31",
+  "to": "2026-01-01",
+  "status": "complete",
+  "bronze": {
+    "run_id": "f13f0d20077941db932b79612051bed9",
+    "files": 2,
+    "new_files": 2,
+    "recovered_files": 0,
+    "skipped_files": 0,
+    "new_rows": 677577
+  },
+  "silver": {
+    "accepted": 677577
+  },
+  "post_failure_warnings": 0
+}

@@ -1,0 +1,11 @@
+# Execution and recovery
+
+Spindle uses local file-backed Delta tables; the documented names map to directories under the lake root, not a registered metastore. Java stays loopback-only for local execution. A single CLI process serializes pipeline writes; do not run maintenance commands or quarter and range pipelines concurrently against the same lake.
+
+Landing extraction writes to a temporary file before rename and reads only enumerated daily CSVs. Bronze groups headers, unions columns by name, and appends only unseen source dates. It persists the source checksum beside every row. When bronze commits and the manifest write fails, a retry reconstructs the missing manifest entries from committed bronze, without inserting the rows again. Empty source files carry zero counts; changed bytes for an existing source date, or two candidate files for one date, fail closed. Source files must not be modified during a run.
+
+Silver rejects rows in reason-priority order; it rejects all members of a duplicate key, including identical rows. It does not silently pick a winner. Delta MERGE keys are stable. Smart readings carry a typed normalized value and decimal raw value; a missing attribute is not a zero. Non-numeric SMART values are treated as missing. Gold and the drive dimension are replaceable projections over current silver history, so a late batch is reflected even if it predates all existing versions. Individual table commits are atomic; a multi-table refresh is not. A failed run is retried from the same inputs.
+
+Quarter mode loads the full bronze archive in bounded monthly steps, then builds typed silver and gold with SMART expansion disabled. A narrow or fixture run exercises the SMART model at a lower cost. Date coverage uses nonempty manifested files that made it through silver (even a quarantined day remains visible). The reconciliation checks numbers separately, so coverage by itself does not mean all rows were accepted.
+
+The optional feature projection uses only SMART values at or before the observation date. The training label uses future data by definition; a negative needs 30 observed future days and unknown labels stay null. Changes are relative to exact 7- and 30-day lag dates. These are not model performance claims.
