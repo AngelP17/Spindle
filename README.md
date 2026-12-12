@@ -1,0 +1,63 @@
+# Spindle
+
+A local PySpark + Delta Lake project that turns Backblaze's daily drive snapshots into replayable reliability tables. It counts the drive-days and failures behind annualized failure rate instead of comparing percentages alone.
+
+```mermaid
+flowchart LR
+  A[Backblaze ZIP] --> B[Daily CSV + SHA-256]
+  B --> C[(Bronze: raw data)]
+  C --> D[(Silver: typed drive days)]
+  C --> E[(Quarantine)]
+  D --> F[(SCD2 drive history)]
+  D --> G[(Daily fleet and quarterly AFR)]
+  G --> H[(Published comparison)]
+  C --> I[(Manifest)]
+  D --> J[(SMART readings)]
+  J --> K[(Optional feature table)]
+  E --> L[(DQ checks and run reports)]
+```
+
+## Run the demo
+
+Use Java 21 and Python 3.12 on Linux, macOS, or WSL2. For WSL, keep the lake on the Linux filesystem. Python dependencies are pinned to Spark 4.2.0 and Delta Lake 4.4.1. Maven downloads the Delta JVM dependencies on first use. No cloud account is needed. If corporate-style HTTP proxy settings work for Python but not Java/Ivy, run `eval "$(python scripts/cache_delta_jars.py)"` first; the script checks SHA-256 pins for the five Maven artifacts.
+
+```sh
+make setup
+make lint test
+make demo
+```
+
+The demo spans December and January, introduces a SMART attribute, changes a drive's capacity, records a failure, and quarantines one invalid capacity. Run it twice: the second run should show zero new bronze rows. Reports go to `tmp/reports/` as JSON and Markdown. Tests use synthetic rows only.
+
+## Run with real data
+
+Start by extracting January from Backblaze's Q1 ZIP. The ZIP itself must download in full; only selected files are extracted.
+
+```sh
+make fetch QUARTER=2026Q1 FROM=2026-01-01 TO=2026-01-31
+.venv/bin/python -m spindle.cli --landing data/landing/2026Q1 \
+  --lake data/lake --from 2026-01-01 --to 2026-01-31 --smart 5,9,187,197,198
+```
+
+SMART rows can outnumber drive snapshots many times over. Use `--smart` to limit their volume, or `--skip-smart` for only the fleet and AFR pipeline. Use a separate lake for a fixed SMART profile if changing the selection matters to downstream users. Set `SPINDLE_DRIVER_MEMORY`, `SPINDLE_MASTER`, and `SPINDLE_SHUFFLE_PARTITIONS` to fit your machine. Call `make clean-tmp` only after runs finish and after saving any reports you want. It removes temporary data and the local Spark artifact cache, not the lake in `data/`.
+
+For the published quarter, the rolling extractor stages one month at a time, retaining the archive and Delta outputs but not all uncompressed CSVs. Its AFR run skips materializing the large long SMART table:
+
+```sh
+.venv/bin/python -m spindle.fetch 2026Q1 --archive-only
+.venv/bin/python -m spindle.quarter \
+  --archive data/archives/2026Q1.zip --lake data/quarter-lake
+```
+
+Run `make verify-quarter` for a checksum-pinned full replay that exits nonzero if the reference does not match. Run `make quarter-audit` for a separate direct scan of the archive that does not need Spark. See [reconciliation](docs/reconciliation.md) and the [verification record](docs/validation.md) for evidence, limitations, and `--enforce` behavior. A month with plausible AFR is not a verified quarter. To generate the optional labeled feature table, pass `--features` to a CLI run that materializes SMART data.
+
+## What this proves
+
+- The same source can be replayed without adding duplicate bronze rows, even if the manifest write was interrupted. This is a single-writer local pipeline, not distributed exactly-once processing.
+- File-schema changes do not require adding columns to the long SMART table. Bad or ambiguous drive-day records are visible in quarantine.
+- The comparison reports independent count and rate differences. It does not tune the output until the figures match.
+- GitHub Actions is configured for free standard runners in public repos; this ZIP was tested locally, not published. Databricks Free Edition and model training are optional and are not claimed as verified.
+
+Read the [table contracts](docs/data-contract.md), [architecture](docs/architecture.md), and [design decisions](docs/decisions/001-storage-and-replay.md).
+
+Data: [Backblaze Drive Stats](https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data). No raw telemetry is included. The ZIP contains a small published model-level reference table for reproducibility. Attribute Backblaze when using the data and follow its published terms. This is not a hosted service.
