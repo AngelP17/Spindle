@@ -51,4 +51,4 @@ SPINDLE_SHUFFLE_PARTITIONS=64 make bench BENCH_SIZES=90 BENCH_REPEATS=2 \
 
 - Peak RSS is sampled, so a spike shorter than 0.25 s can be missed. JVM peaks come from executor heartbeats, set to 1 s for the benchmark.
 - Delta and Spark sometimes run work outside the caller's job group; that work counts toward the total row only.
-- Tested on synthetic fixtures only so far (`tests/test_bench.py`, `tests/test_eventlog.py`). No real-data numbers are claimed until a run's CSV is committed.
+- Real-data results so far come from one cloud VM: 3 measured runs for 1 day, 1 each for 7, 31 and 90 days. Not yet run on the G14.

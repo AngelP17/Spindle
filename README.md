@@ -57,14 +57,14 @@ Run `make verify-quarter` for a checksum-pinned full replay that exits nonzero i
 
 Bronze-to-Gold scaling on Backblaze Q1 2026 (SMART skipped, cold Spark start per run, warm-ups excluded; `n=3` measured repeats for 1 day, `n=1` for 7, 31, and 90 days). All sizes including 90 days completed without out-of-memory errors (`reference_check=match=33` on 90 days).
 
-| Days | Rows in | Bronze (s) | Silver (s) | Gold (s) | Total (s), median (min to max) | Peak RSS (GB) | Disk spill (GB) |
+| Days | Rows in | Bronze (s) | Silver (s) | Gold (s) | Total (s), median (min to max) | Peak RSS (GiB) | Disk spill (GiB) |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 338,760 | 37.4 | 11.6 | 16.1 | 67.6 (64.5 to 68.8) | 3.0 | 0.0 |
 | 7 | 2,370,587 | 95.6 | 20.4 | 23.1 | 139 (139 to 139) | 4.6 | 0.4 |
 | 31 | 10,463,270 | 288 | 55.5 | 48.2 | 391 (391 to 391) | 5.2 | 1.4 |
 | 90 | 30,597,484 | 799 | 118 | 84.7 | 1,002 (1,002 to 1,002) | 5.0 | 4.4 |
 
-Measured on a cloud VM (not the G14): Intel(R) Xeon(R) CPU @ 2.30GHz, 4 cores, 15.6 GB RAM (`free -g`: 15 GiB total, 7 GiB swap), Ubuntu 24.04.5 LTS, OpenJDK 21.0.13.0.3, Spark 4.2.0 (`spark_master=local[4]`, `driver_memory=4g`, `shuffle_partitions=8`).
+Measured on a cloud VM (not the G14): Intel(R) Xeon(R) CPU @ 2.30GHz, 4 cores, 15.6 GiB RAM (`free -g`: 15 GiB total, 7 GiB swap), Ubuntu 24.04.5 LTS, OpenJDK 21.0.13.0.3, Spark 4.2.0 (`spark_master=local[4]`, `driver_memory=4g`, `shuffle_partitions=8`).
 
 ![Spindle Q1 2026 scaling chart](benchmarks/results/scaling.png)
 

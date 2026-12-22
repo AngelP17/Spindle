@@ -164,7 +164,7 @@ def _fmt_rows(value: str) -> str:
 
 def markdown(sizes: list[SizeSummary]) -> str:
     lines = [
-        "| Days | Rows in | Bronze (s) | Silver (s) | Gold (s) | Total (s), median (min to max) | Peak RSS (GB) | Disk spill (GB) |",
+        "| Days | Rows in | Bronze (s) | Silver (s) | Gold (s) | Total (s), median (min to max) | Peak RSS (GiB) | Disk spill (GiB) |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for s in sizes:
@@ -290,7 +290,7 @@ def chart(sizes: list[SizeSummary], rows: list[dict[str, str]], targets: list[Pa
         right.plot(days, ys, color=color, linewidth=2, label=label, **marker)
         right_ends.append((f"{label} {ys[-1]:,.1f}", days[-1], ys[-1]))
     right.set_ylim(bottom=0)
-    style(right, "GB (median)")
+    style(right, "GiB (median)")
     right.set_title("Memory and spill, whole run", loc="left", color=TEXT)
 
     failed = [s for s in sizes if s.total_wall is None]

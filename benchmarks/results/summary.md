@@ -1,4 +1,4 @@
-| Days | Rows in | Bronze (s) | Silver (s) | Gold (s) | Total (s), median (min to max) | Peak RSS (GB) | Disk spill (GB) |
+| Days | Rows in | Bronze (s) | Silver (s) | Gold (s) | Total (s), median (min to max) | Peak RSS (GiB) | Disk spill (GiB) |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 338,760 | 37.4 | 11.6 | 16.1 | 67.6 (64.5 to 68.8) | 3.0 | 0.0 |
 | 7 | 2,370,587 | 95.6 | 20.4 | 23.1 | 139 (139 to 139) | 4.6 | 0.4 |
