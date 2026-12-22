@@ -11,6 +11,7 @@ dependencies = ["pyspark==4.2.0", "delta-spark==4.4.1"]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "ruff==0.17.7"]
+bench = ["matplotlib==3.11.2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

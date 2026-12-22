@@ -7,7 +7,7 @@ from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 
 
-def get_spark(app_name: str = "spindle") -> SparkSession:
+def get_spark(app_name: str = "spindle", extra_conf: dict | None = None) -> SparkSession:
     cache = Path(os.environ.get("SPINDLE_IVY", "tmp/ivy")).resolve()
     cache.mkdir(parents=True, exist_ok=True)
     builder = (
@@ -32,6 +32,8 @@ def get_spark(app_name: str = "spindle") -> SparkSession:
         .config("spark.jars.ivy", str(cache))
         .config("spark.jars.repositories", "https://repo.maven.apache.org/maven2")
     )
+    for key, value in (extra_conf or {}).items():
+        builder = builder.config(key, value)
     jars = os.environ.get("SPINDLE_DELTA_JARS")
     builder = (
         builder.config("spark.jars", jars)

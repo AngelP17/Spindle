@@ -30,3 +30,16 @@ quarter:
 verify-quarter:
 	$(PYTHON) -m spindle.fetch 2026Q1 --archive-only --sha256 cad66574292b89bae8ec8370dbb5e90d2e0b45d61341502708df328fdb15ed5c
 	$(PYTHON) -m spindle.quarter --archive data/archives/2026Q1.zip --enforce
+.PHONY: bench bench-report
+BENCH_SIZES ?= 1,7,31,90
+BENCH_REPEATS ?= 3
+BENCH_OUT ?= benchmarks/results/q1_2026_g14.csv
+BENCH_HOST ?= g14
+BENCH_POWER ?=
+bench:
+	$(PYTHON) -m spindle.bench --archive data/archives/2026Q1.zip --sizes $(BENCH_SIZES) \
+	  --repeats $(BENCH_REPEATS) --out $(BENCH_OUT) --host-label $(BENCH_HOST) --power-mode '$(BENCH_POWER)' \
+	  --reference src/spindle/reference/backblaze_2026q1.csv
+bench-report:
+	$(PYTHON) scripts/plot_benchmarks.py $(BENCH_OUT) --markdown benchmarks/results/summary.md \
+	  --png benchmarks/results/scaling.png --svg benchmarks/results/scaling.svg
