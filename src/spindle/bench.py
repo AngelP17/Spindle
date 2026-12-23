@@ -7,7 +7,7 @@ can split spill, shuffle and JVM peaks per layer. Results append to one CSV
 row per run and layer, plus a ``total`` row per run. See docs/benchmarks.md.
 
     python -m spindle.bench --archive data/archives/2026Q1.zip \
-        --sizes 1,7,31,90 --repeats 3 --host-label g14
+        --sizes 1,7,31,90 --repeats 3 --host-label my-machine
 
 Linux only for memory sampling (it reads /proc); WSL2 counts as Linux.
 """
@@ -457,7 +457,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--sizes", default="1,7,31,90", help="comma-separated day counts")
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--warmup", type=int, default=1, help="discarded runs per size")
-    p.add_argument("--out", type=Path, default=Path("benchmarks/results/q1_2026_g14.csv"))
+    p.add_argument("--out", type=Path, default=Path("benchmarks/results/local.csv"))
     p.add_argument("--work", type=Path, default=Path("tmp/bench"))
     p.add_argument("--host-label", default="unlabeled")
     p.add_argument("--power-mode", default="")

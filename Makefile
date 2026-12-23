@@ -33,8 +33,8 @@ verify-quarter:
 .PHONY: bench bench-report
 BENCH_SIZES ?= 1,7,31,90
 BENCH_REPEATS ?= 3
-BENCH_OUT ?= benchmarks/results/q1_2026_g14.csv
-BENCH_HOST ?= g14
+BENCH_OUT ?= benchmarks/results/local.csv
+BENCH_HOST ?= local
 BENCH_POWER ?=
 bench:
 	$(PYTHON) -m spindle.bench --archive data/archives/2026Q1.zip --sizes $(BENCH_SIZES) \

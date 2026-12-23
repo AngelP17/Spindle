@@ -1,14 +1,21 @@
-# What to do next
+# Where this stands and what is next
 
-1. Unzip on a personal machine. On the Zephyrus G14, use Ubuntu on WSL2 and place the project in its Linux home directory. Install Java 21 and Python 3.12, then run `make setup` and `make lint test demo`. Start here, not with GitHub or Databricks.
-2. Run `make verify-quarter` when ready to verify the large real-data path. It pins the source archive checksum and fails if published model counts or rates disagree. Compare your report with `docs/evidence/`; save your run reports before cleaning `tmp/`.
-3. When happy with the results, create an empty GitHub repository. Push the project, not the raw archives, extracted CSVs, local lake or scratch directory.
+## Run it on your own machine
 
-## Highest-impact improvements after verification
+1. Install Java 21 and Python 3.12 on Linux, macOS or WSL2, clone the repo, then run `make setup` and `make lint test demo`. On WSL2, keep the project on the Linux filesystem.
+2. Run `make verify-quarter` for the large real-data path. It downloads a 1.3 GB archive, checks its SHA-256, and fails if any published model count or rate disagrees. Compare your report with `docs/evidence/`, and save it before cleaning `tmp/`.
 
-- **Evidence and measurement first.** Benchmark the same Bronze–Gold pipeline at 1, 7, 31 and 90 days. Record commit, machine, Spark configuration, archive hash, rows per second, elapsed time per stage, peak RSS, spill and peak disk use. Compare one tuning change at a time. A throughput chart backed by those numbers is stronger than a generic dashboard.
-- **Add a real schema-change case.** Select small slices from official archives whose headers truly differ. Publish headers or hashes and counts, not raw CSVs. The December-to-January example crosses a reporting quarter, but the two verified headers themselves are identical.
-- **Databricks after local proof.** Port the pure transforms to a small Free Edition sample and prove results match local Spark. Don't start with infrastructure, machine learning, or a hosted dashboard.
+## Done
+
+- Full Q1 2026 replay, matched against Backblaze's published table ([reconciliation](reconciliation.md)).
+- Benchmark at 1, 7, 31 and 90 days on one cloud VM ([benchmarks](benchmarks.md)).
+
+## Not done
+
+- **A real schema change.** Schema drift is tested with synthetic headers. The two real files checked so far, December 31, 2025 and January 1, 2026, have identical headers.
+- **More benchmark repeats.** Only the 1-day size has three measured runs. The others have one.
+- **Databricks.** The notes in [databricks.md](databricks.md) have not been run.
+- **Failure prediction.** `gold.failure_features` exists as an optional table. No model has been trained.
 
 ## Three behaviors worth knowing
 
