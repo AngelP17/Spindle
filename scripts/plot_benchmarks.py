@@ -24,7 +24,7 @@ The summary needs only the standard library. matplotlib is imported only
 when a chart is requested, so the table works in CI without it.
 
 Usage:
-    python scripts/plot_benchmarks.py benchmarks/results/q1_2026_g14.csv \
+    python scripts/plot_benchmarks.py benchmarks/results/local.csv \
         --png benchmarks/results/scaling.png \
         --svg benchmarks/results/scaling.svg \
         --markdown benchmarks/results/summary.md

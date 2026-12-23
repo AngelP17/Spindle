@@ -1,6 +1,6 @@
 # Benchmarks
 
-`spindle.bench` times the same Bronze to Gold pipeline on 1, 7, 31 and 90 days of Q1 2026 and records where memory and spill grow. It is milestone M8's measurement half; the schema-drift test is separate.
+`spindle.bench` times the same Bronze to Gold pipeline on 1, 7, 31 and 90 days of Q1 2026 and records where memory and spill grow.
 
 ## What one run does
 
@@ -22,9 +22,9 @@ Defaults come from `spindle.spark`: `local[4]`, 4 GB driver, 8 shuffle partition
 .venv/bin/python -m spindle.fetch 2026Q1 --archive-only \
   --sha256 cad66574292b89bae8ec8370dbb5e90d2e0b45d61341502708df328fdb15ed5c
 make bench BENCH_SIZES=1 BENCH_REPEATS=1 BENCH_OUT=tmp/smoke.csv   # a few minutes
-make bench BENCH_POWER="Performance"                               # the full grid
+make bench BENCH_HOST=my-machine BENCH_OUT=benchmarks/results/my-machine.csv   # the full grid
 .venv/bin/pip install -e '.[bench]'                                # matplotlib, once
-make bench-report
+make bench-report BENCH_OUT=benchmarks/results/my-machine.csv
 ```
 
 `make bench` extracts the needed days from the archive into `tmp/bench/landing` (about 12 GB for 90 days) and deletes them at the end. Plan on 30 GB free on the Linux filesystem. Event logs and lakes live in `tmp/bench/runs/` and are deleted after each run.
@@ -35,7 +35,7 @@ Compare one change at a time, into its own file so runs with different settings 
 
 ```sh
 SPINDLE_SHUFFLE_PARTITIONS=64 make bench BENCH_SIZES=90 BENCH_REPEATS=2 \
-  BENCH_OUT=benchmarks/results/q1_2026_g14_p64.csv
+  BENCH_OUT=benchmarks/results/my-machine-p64.csv
 ```
 
 ## Columns
@@ -51,4 +51,4 @@ SPINDLE_SHUFFLE_PARTITIONS=64 make bench BENCH_SIZES=90 BENCH_REPEATS=2 \
 
 - Peak RSS is sampled, so a spike shorter than 0.25 s can be missed. JVM peaks come from executor heartbeats, set to 1 s for the benchmark.
 - Delta and Spark sometimes run work outside the caller's job group; that work counts toward the total row only.
-- Real-data results so far come from one cloud VM: 3 measured runs for 1 day, 1 each for 7, 31 and 90 days. Not yet run on the G14.
+- Real-data results so far come from one cloud VM: 3 measured runs for 1 day, 1 each for 7, 31 and 90 days. `n=1` says nothing about run-to-run variance.
