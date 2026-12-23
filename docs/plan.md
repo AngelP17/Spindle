@@ -9,5 +9,5 @@
 | M4 | Reconciliation | gold AFR vs Backblaze's published Q1 2026 table; differences explained in docs/reconciliation.md |
 | M5 | Data quality + observability | ops.dq_results per check per run; markdown run report |
 | M6 | Databricks Free Edition (optional) | Job runs bronze to gold on an uploaded sample within free quotas |
-| M7 | Hiring package | README, architecture diagram, ADRs in docs/decisions/, screenshots |
+| M7 | Documentation | README, architecture diagram, ADRs in docs/decisions/, screenshots |
 | Stretch | Failure prediction | gold.failure_features + baseline model tracked with local MLflow |
