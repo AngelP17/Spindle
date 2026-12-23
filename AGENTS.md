@@ -4,7 +4,7 @@ Spindle is a drive-fleet reliability lakehouse on Backblaze Drive Stats, built w
 
 ## Scope
 - Work only on the milestone named in the prompt. The milestone list is docs/plan.md.
-- Public data only (Backblaze Drive Stats). Never use employer data, employer code or credentials.
+- Public data only (Backblaze Drive Stats). Never add private or proprietary data, code or credentials.
 - Zero cost: no paid APIs, paid cloud resources or paid services.
 - Do not create repos, push, open PRs, or publish anything without Angel's explicit yes.
 - Do not add a dependency without saying why in the summary.
