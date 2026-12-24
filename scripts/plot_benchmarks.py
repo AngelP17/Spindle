@@ -87,6 +87,11 @@ def _num(value: str) -> float:
     return float(value) if value not in ("", None) else 0.0
 
 
+def _measured(rows: list[dict[str, str]], column: str) -> list[float]:
+    """Values of a column that were recorded. A blank is missing, not zero."""
+    return [float(r[column]) for r in rows if r.get(column) not in ("", None)]
+
+
 def load(path: Path) -> list[dict[str, str]]:
     with path.open(newline="") as f:
         rows = [r for r in csv.DictReader(f)]
@@ -127,13 +132,13 @@ def summarize(rows: list[dict[str, str]]) -> list[SizeSummary]:
                     per_layer[name].append(_num(layers[name]["wall_s"]))
             if "total" in layers:
                 totals.append(_num(layers["total"]["wall_s"]))
-                spill.append(_num(layers["total"].get("disk_spilled_bytes", "")))
+                spill += _measured([layers["total"]], "disk_spilled_bytes")
             else:
                 totals.append(sum(_num(layers[n]["wall_s"]) for n in LAYERS if n in layers))
-                spill.append(
-                    sum(_num(layers[n].get("disk_spilled_bytes", "")) for n in LAYERS if n in layers)
-                )
-            rss.append(max(_num(r.get("peak_rss_bytes", "")) for r in run_rows))
+                parts = _measured([layers[n] for n in LAYERS if n in layers], "disk_spilled_bytes")
+                spill += [sum(parts)] if parts else []
+            peaks = _measured(run_rows, "peak_rss_bytes")
+            rss += [max(peaks)] if peaks else []
             if "bronze" in layers and not size.rows_in:
                 size.input_files = layers["bronze"].get("input_files", "")
                 size.rows_in = layers["bronze"].get("rows_in", "")
@@ -141,8 +146,8 @@ def summarize(rows: list[dict[str, str]]) -> list[SizeSummary]:
         size.layer_wall = {k: Stat.of(v) for k, v in per_layer.items()}
         if totals:
             size.total_wall = Stat.of(totals)
-            size.peak_rss = Stat.of(rss)
-            size.disk_spill = Stat.of(spill)
+            size.peak_rss = Stat.of(rss) if rss else None
+            size.disk_spill = Stat.of(spill) if spill else None
         out.append(size)
     return out
 
@@ -283,12 +288,15 @@ def chart(sizes: list[SizeSummary], rows: list[dict[str, str]], targets: list[Pa
     left.set_title("Time per layer", loc="left", color=TEXT)
 
     for label, color, getter in (
-        ("Peak RSS", RSS_COLOR, lambda s: s.peak_rss.median / GB),
-        ("Disk spill", SPILL_COLOR, lambda s: s.disk_spill.median / GB),
+        ("Peak RSS", RSS_COLOR, lambda s: s.peak_rss),
+        ("Disk spill", SPILL_COLOR, lambda s: s.disk_spill),
     ):
-        ys = [getter(s) for s in ok]
-        right.plot(days, ys, color=color, linewidth=2, label=label, **marker)
-        right_ends.append((f"{label} {ys[-1]:,.1f}", days[-1], ys[-1]))
+        points = [(s.days, getter(s).median / GB) for s in ok if getter(s)]
+        if not points:
+            continue
+        xs, ys = zip(*points, strict=True)
+        right.plot(xs, ys, color=color, linewidth=2, label=label, **marker)
+        right_ends.append((f"{label} {ys[-1]:,.1f}", xs[-1], ys[-1]))
     right.set_ylim(bottom=0)
     style(right, "GiB (median)")
     right.set_title("Memory and spill, whole run", loc="left", color=TEXT)

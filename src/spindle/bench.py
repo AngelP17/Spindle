@@ -360,7 +360,8 @@ def rows_for_run(meta: dict, size: dict, repeat: int, run_id: str, result: dict)
         "reference_check": result.get("reference_check", ""),
     }
     rows = []
-    totals = {c: 0 for c in SPILL_COLUMNS}
+    # Without an event log nothing was measured, and blank says so where 0 would not.
+    totals = {c: 0 if events else "" for c in SPILL_COLUMNS}
     jvm_heap = jvm_rss = 0
     for layer in LAYERS:
         info = result.get("layers", {}).get(layer, {})
@@ -372,7 +373,7 @@ def rows_for_run(meta: dict, size: dict, repeat: int, run_id: str, result: dict)
             "wall_s": info.get("wall_s", ""),
             "rows_in": size["rows_in"] if layer == "bronze" else info.get("rows_in", ""),
             "rows_out": info.get("rows_out", ""),
-            "peak_rss_bytes": info.get("peak_rss_bytes", ""),
+            "peak_rss_bytes": info.get("peak_rss_bytes") or "",
             "jvm_heap_peak_bytes": ev.get("jvm_heap_peak_bytes", ""),
             "jvm_rss_peak_bytes": ev.get("jvm_rss_peak_bytes", ""),
             "output_bytes": info.get("output_bytes", ""),
@@ -380,15 +381,17 @@ def rows_for_run(meta: dict, size: dict, repeat: int, run_id: str, result: dict)
         }
         for c in SPILL_COLUMNS:
             row[c] = ev.get(c, "")
-            totals[c] += int(ev.get(c, 0) or 0)
+            if events:
+                totals[c] += int(ev.get(c, 0) or 0)
         jvm_heap = max(jvm_heap, int(ev.get("jvm_heap_peak_bytes", 0) or 0))
         jvm_rss = max(jvm_rss, int(ev.get("jvm_rss_peak_bytes", 0) or 0))
         rows.append(row)
     from spindle.eventlog import UNATTRIBUTED
 
     stray = events.get(UNATTRIBUTED, {})
-    for c in SPILL_COLUMNS:
-        totals[c] += int(stray.get(c, 0) or 0)
+    if events:
+        for c in SPILL_COLUMNS:
+            totals[c] += int(stray.get(c, 0) or 0)
     ok = result.get("status") == "ok"
     rows.append(
         {
@@ -397,7 +400,7 @@ def rows_for_run(meta: dict, size: dict, repeat: int, run_id: str, result: dict)
             "wall_s": round(sum(float(r["wall_s"]) for r in rows), 3) if ok else "",
             "rows_in": size["rows_in"],
             "rows_out": rows[-1]["rows_out"],
-            "peak_rss_bytes": result.get("peak_rss_bytes", ""),
+            "peak_rss_bytes": result.get("peak_rss_bytes") or "",
             "jvm_heap_peak_bytes": jvm_heap or "",
             "jvm_rss_peak_bytes": jvm_rss or "",
             "output_bytes": sum(int(r["output_bytes"] or 0) for r in rows),
