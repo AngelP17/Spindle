@@ -61,6 +61,16 @@ def test_failed_size_stays_visible(tmp_path):
     assert "gold: oom" in pb.markdown(sizes)
 
 
+def test_missing_memory_and_spill_are_not_shown_as_zero(tmp_path):
+    rows = run("a", 1, 1, (1, 1, 1), rss="", spill="")
+    (s,) = pb.summarize(pb.load(write(tmp_path, rows)))
+    assert s.peak_rss is None and s.disk_spill is None
+    assert "| n/a | n/a |" in pb.markdown([s])
+    rows = run("a", 1, 1, (1, 1, 1), rss=5, spill=0)
+    (s,) = pb.summarize(pb.load(write(tmp_path, rows)))
+    assert s.disk_spill.median == 0
+
+
 def test_peak_rss_is_max_and_spill_is_sum(tmp_path):
     rows = run("a", 31, 1, (1, 1, 1), rss=5, spill=2)
     rows[1]["peak_rss_bytes"] = 9
