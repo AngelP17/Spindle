@@ -9,10 +9,10 @@
 
 - Full Q1 2026 replay, matched against Backblaze's published table ([reconciliation](reconciliation.md)).
 - Benchmark at 1, 7, 31 and 90 days on one cloud VM ([benchmarks](benchmarks.md)).
+- Real schema drift: January 2016 and January 2026 loaded in both orders with identical results ([evidence](evidence/2026-12-31-schema-drift.json)).
 
 ## Not done
 
-- **A real schema change.** Schema drift is tested with synthetic headers. The two real files checked so far, December 31, 2025 and January 1, 2026, have identical headers.
 - **More benchmark repeats.** Only the 1-day size has three measured runs. The others have one.
 - **Databricks.** The notes in [databricks.md](databricks.md) have not been run.
 - **Failure prediction.** `gold.failure_features` exists as an optional table. No model has been trained.
