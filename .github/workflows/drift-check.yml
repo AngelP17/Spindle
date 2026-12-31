@@ -66,8 +66,15 @@ jobs:
           path: tmp/drift/result.json
           if-no-files-found: ignore
       - name: Commit the result as evidence
-        if: success()
+        # Saves the result only when it differs from the newest saved one, and
+        # never commits to the default branch (download the artifact there).
+        if: success() && github.ref_name != github.event.repository.default_branch
         run: |
+          last=$(ls docs/evidence/*-schema-drift.json 2>/dev/null | sort | tail -n 1)
+          if [ -n "$last" ] && .venv/bin/python -c 'import json, sys; sys.exit(json.load(open(sys.argv[1])) != json.load(open(sys.argv[2])))' tmp/drift/result.json "$last"; then
+            echo "Result matches $last; nothing to save."
+            exit 0
+          fi
           out="docs/evidence/$(date -u +%F)-schema-drift.json"
           cp tmp/drift/result.json "$out"
           git config user.name "github-actions[bot]"
