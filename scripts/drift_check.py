@@ -8,6 +8,11 @@ Step 1 prints a header diff. Step 2 loads old then new, and new then old, into
 separate lakes under --work, then compares columns, row counts, silver drive-days
 and gold. --isolation also loads each era alone and checks that every quarter's gold
 rows are the same with or without the other era.
+
+--smart picks which SMART attributes silver expands into readings. The default,
+"drift", takes SMART 5 and 9 plus every SMART ID that only one era reports, which is
+where drift shows up; expanding every attribute for a real month is far heavier and
+has never been measured. Bronze keeps every column either way.
 """
 
 from __future__ import annotations
@@ -80,7 +85,7 @@ def quarter_totals(spark, lake):
     return totals
 
 
-def load(spark, lake, reports, steps):
+def load(spark, lake, reports, steps, attrs):
     for landing, (start, end) in steps:
         report = run(
             spark,
@@ -89,6 +94,7 @@ def load(spark, lake, reports, steps):
             start=start,
             end=end,
             report_dir=reports,
+            attrs=attrs,
         )
         print(f"[drift] {lake.name} {start}..{end} silver={report.get('silver')}")
 
@@ -100,6 +106,11 @@ def main():
     p.add_argument("--work", type=Path, default=Path("tmp/drift"))
     p.add_argument("--out", type=Path)
     p.add_argument("--isolation", action="store_true")
+    p.add_argument(
+        "--smart",
+        default="drift",
+        help='"drift" (default), "all", or comma-separated SMART IDs',
+    )
     args = p.parse_args()
 
     old, new = header_report(args.old), header_report(args.new)
@@ -118,6 +129,13 @@ def main():
     print(json.dumps(result, indent=2))
     if not (result["only_old"] or result["only_new"]):
         sys.exit("Headers are identical: nothing drifts, so there is nothing to test.")
+    if args.smart == "all":
+        attrs = None
+    elif args.smart == "drift":
+        attrs = {5, 9} | set(result["smart_only_old"]) | set(result["smart_only_new"])
+    else:
+        attrs = {int(x) for x in args.smart.split(",")}
+    result["smart_expanded"] = "all" if attrs is None else sorted(attrs)
 
     old_step = (
         args.old,
@@ -138,7 +156,7 @@ def main():
     spark = get_spark("spindle-drift")
     try:
         for name, steps in plans.items():
-            load(spark, lakes[name], args.work / "reports", steps)
+            load(spark, lakes[name], args.work / "reports", steps, attrs)
         a, b = lakes["old_then_new"], lakes["new_then_old"]
         bronze_a = read(spark, a, "bronze.drive_days_raw")
         bronze_b = read(spark, b, "bronze.drive_days_raw")
@@ -153,6 +171,13 @@ def main():
             "silver_drive_days_differences": days_a.exceptAll(days_b).count()
             + days_b.exceptAll(days_a).count(),
             "gold_equal": gold_rows(spark, a) == gold_rows(spark, b),
+        }
+        smart_a = read(spark, a, "silver.smart_readings")
+        smart_b = read(spark, b, "silver.smart_readings")
+        checks |= {
+            "silver_smart_readings": [smart_a.count(), smart_b.count()],
+            "silver_smart_readings_differences": smart_a.exceptAll(smart_b).count()
+            + smart_b.exceptAll(smart_a).count(),
         }
         if args.isolation:
             checks["quarters_unaffected"] = {}
@@ -172,6 +197,8 @@ def main():
         and len(set(checks["bronze_rows"])) == 1
         and len(set(checks["silver_drive_days"])) == 1
         and checks["silver_drive_days_differences"] == 0
+        and len(set(checks["silver_smart_readings"])) == 1
+        and checks["silver_smart_readings_differences"] == 0
         and checks["gold_equal"]
         and all(checks.get("quarters_unaffected", {}).values())
     )
