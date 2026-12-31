@@ -21,7 +21,7 @@ flowchart LR
 
 ## Run the demo
 
-Use Java 21 and Python 3.12 on Linux, macOS, or WSL2. For WSL, keep the lake on the Linux filesystem. Python dependencies are pinned to Spark 4.2.0 and Delta Lake 4.4.1. Maven downloads the Delta JVM dependencies on first use. No cloud account is needed. If corporate-style HTTP proxy settings work for Python but not Java/Ivy, run `eval "$(python scripts/cache_delta_jars.py)"` first; the script checks SHA-256 pins for the five Maven artifacts.
+Use Java 21 and Python 3.12 on Linux, macOS, or WSL2. For WSL, keep the lake on the Linux filesystem. Python dependencies are pinned to Spark 4.2.0 and Delta Lake 4.4.1. Maven downloads the Delta JVM dependencies on first use. No cloud account is needed. If Java cannot reach Maven through your HTTP proxy but Python can, run `eval "$(python scripts/cache_delta_jars.py)"` first; the script checks SHA-256 pins for the five Maven artifacts.
 
 ```sh
 make setup
@@ -64,7 +64,7 @@ Bronze-to-Gold scaling on Backblaze Q1 2026 (SMART skipped, cold Spark start per
 | 31 | 10,463,270 | 288 | 55.5 | 48.2 | 391 (391 to 391) | 5.2 | 1.4 |
 | 90 | 30,597,484 | 799 | 118 | 84.7 | 1,002 (1,002 to 1,002) | 5.0 | 4.4 |
 
-Measured on a cloud VM (not the G14): Intel(R) Xeon(R) CPU @ 2.30GHz, 4 cores, 15.6 GiB RAM (`free -g`: 15 GiB total, 7 GiB swap), Ubuntu 24.04.5 LTS, OpenJDK 21.0.13.0.3, Spark 4.2.0 (`spark_master=local[4]`, `driver_memory=4g`, `shuffle_partitions=8`).
+Measured on a cloud VM: Intel(R) Xeon(R) CPU @ 2.30GHz, 4 cores, 15.6 GiB RAM (`free -g`: 15 GiB total, 7 GiB swap), Ubuntu 24.04.5 LTS, OpenJDK 21.0.13.0.3, Spark 4.2.0 (`spark_master=local[4]`, `driver_memory=4g`, `shuffle_partitions=8`).
 
 ![Spindle Q1 2026 scaling chart](benchmarks/results/scaling.png)
 

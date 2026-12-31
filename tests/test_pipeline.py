@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from zipfile import ZipFile
 
 import pytest
+from pyspark.sql import functions as F
 
 from spindle.cli import demo_data, run
 from spindle.features import failure_features
@@ -53,6 +54,47 @@ def test_end_to_end_cross_quarter_and_rerun(spark, tmp_path):
     )
     assert afr.afr_pct == 18250
     assert read(spark, lake, "ops.dq_results").where("status = 'fail'").count() == 2
+
+
+def test_rerun_replaces_rows_the_current_rules_no_longer_give(
+    spark, tmp_path, monkeypatch
+):
+    from spindle import silver
+
+    landing, lake = tmp_path / "landing", tmp_path / "lake"
+    demo_data(landing)
+    start, end = date(2025, 12, 31), date(2026, 1, 2)
+    settings = {"landing": landing, "lake": lake, "report_dir": tmp_path / "reports"}
+    run(spark, **settings, start=start, end=end)
+    before = read(spark, lake, "silver.drive_days").where("serial_number = 'A'").count()
+    assert before == 3
+
+    accepts_all = silver.classify
+
+    def rejects_drive_a(bronze):
+        rows = accepts_all(bronze)
+        return rows.withColumn(
+            "reason",
+            F.when(F.col("serial") == "A", "missing_model").otherwise(F.col("reason")),
+        )
+
+    # Only the last two days are rebuilt, so the first day keeps its row.
+    monkeypatch.setattr(silver, "classify", rejects_drive_a)
+    run(spark, **settings, start=date(2026, 1, 1), end=end)
+    for table in ("silver.drive_days", "silver.smart_readings"):
+        days = {
+            r.snapshot_date
+            for r in read(spark, lake, table).where("serial_number = 'A'").collect()
+        }
+        assert days == {start}, table
+    quarantine = read(spark, lake, "silver.quarantine")
+    assert quarantine.where("reason = 'missing_model'").count() == 2
+
+    monkeypatch.undo()
+    run(spark, **settings, start=start, end=end)
+    assert read(spark, lake, "silver.drive_days").count() == 6
+    quarantine = read(spark, lake, "silver.quarantine")
+    assert [r.reason for r in quarantine.collect()] == ["invalid_capacity"]
 
 
 def test_reconciliation_distinguishes_difference_partial_and_missing(spark):

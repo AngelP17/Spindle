@@ -65,6 +65,20 @@ def test_rows_for_failed_run_mark_unreached_layers():
     assert by_layer["total"]["disk_spilled_bytes"] == 6
 
 
+def test_what_was_not_measured_stays_blank():
+    layer = {"wall_s": 1.0, "peak_rss_bytes": 0, "output_bytes": 9, "status": "ok"}
+    result = {
+        "status": "ok",
+        "peak_rss_bytes": 0,
+        "layers": {name: dict(layer) for name in bench.LAYERS},
+        "warnings": ["event log: no log found"],
+    }
+    for row in bench.rows_for_run(META, SIZE, 1, "r1", result):
+        assert row["peak_rss_bytes"] == ""
+        for column in bench.SPILL_COLUMNS:
+            assert row[column] == "", (row["layer"], column)
+
+
 def test_append_rows_refuses_other_columns(tmp_path):
     out = tmp_path / "r.csv"
     out.write_text("a,b\n")

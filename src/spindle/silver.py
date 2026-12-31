@@ -84,6 +84,8 @@ def build(spark, lake, start, end, attrs=None, skip_smart=False, run_id=None):
     bronze = read(spark, lake, "bronze.drive_days_raw").filter(
         F.col("snapshot_date").between(start, end)
     )
+    # A rebuilt day keeps no row that these rules would not give it today.
+    rebuilt = f"t.snapshot_date BETWEEN DATE'{start}' AND DATE'{end}'"
     # Before separating tables, cache the common Spark plan using Spark's spill-capable storage.
     core = ["date", "serial_number", "model", "capacity_bytes", "failure"]
     keep = core + ["snapshot_date", "_source_file"]
@@ -107,14 +109,25 @@ def build(spark, lake, start, end, attrs=None, skip_smart=False, run_id=None):
             F.col("failed").alias("failure"),
             "_source_file",
         )
-        write(drives, lake, "silver.drive_days", ("snapshot_date", "serial_number"))
+        write(
+            drives,
+            lake,
+            "silver.drive_days",
+            ("snapshot_date", "serial_number"),
+            rebuilt,
+        )
         if not skip_smart:
             readings = smart_long(good, attrs)
+            rebuilt_smart = rebuilt
+            if attrs is not None:
+                ids = ", ".join(str(int(a)) for a in sorted(attrs))
+                rebuilt_smart += f" AND t.attribute_id IN ({ids})"
             write(
                 readings,
                 lake,
                 "silver.smart_readings",
                 ("snapshot_date", "serial_number", "attribute_id"),
+                rebuilt_smart,
             )
         quarantine = (
             bad.select(
@@ -135,6 +148,7 @@ def build(spark, lake, start, end, attrs=None, skip_smart=False, run_id=None):
             lake,
             "silver.quarantine",
             ("snapshot_date", "_source_file", "reason", "row_sha256"),
+            rebuilt,
         )
         if run_id:
             from spindle.dq import record_partition
