@@ -70,6 +70,22 @@ Measured on a cloud VM: Intel(R) Xeon(R) CPU @ 2.30GHz, 4 cores, 15.6 GiB RAM (`
 
 Full output: [summary.md](benchmarks/results/summary.md) · [q1_2026_antigravity.csv](benchmarks/results/q1_2026_antigravity.csv) · [scaling.svg](benchmarks/results/scaling.svg). See [docs/benchmarks.md](docs/benchmarks.md) for methodology.
 
+## Schema drift
+
+Backblaze's daily CSVs changed shape between 2016 and 2026. January 2026 files have six location columns (vault_id, pod_id, is_legacy_format, datacenter, cluster_id, pod_slot_num) and 48 SMART attributes that January 2016 files don't (`only_new` and `smart_only_new` in the result). No 2016 column is missing from 2026.
+
+`make drift-check` loaded the 31 January 2016 files and the 31 January 2026 files in both orders into separate lakes, plus each year alone, and compared them. Every check passed:
+
+| Check | Old then new | New then old |
+|---|---:|---:|
+| Bronze rows | 12,254,136 | 12,254,136 |
+| Silver drive-days | 12,254,114 | 12,254,114 |
+| Silver SMART readings | 38,783,027 | 38,783,027 |
+
+Bronze ends with the same columns in both orders and keeps every source column. Silver drive-days and SMART readings have zero row differences between the orders, gold is identical, and each January's gold matches a lake that holds only that year (January 2016: 1,790,844 drive-days, 104 failures; January 2026: 10,463,270 drive-days, 306 failures). Silver expanded SMART 5 and 9 plus the 48 attributes only 2026 reports; the full SMART set was not expanded.
+
+Run on a standard GitHub Actions runner (4 CPUs, 16 GB) on Dec 31, 2026; the check took 28 minutes. Result: [2026-12-31-schema-drift.json](docs/evidence/2026-12-31-schema-drift.json) · workflow: [drift-check.yml](.github/workflows/drift-check.yml). The synthetic version runs in CI as `tests/test_schema_drift.py`.
+
 ## What this proves
 
 - The same source can be replayed without adding duplicate bronze rows, even if the manifest write was interrupted. This is a single-writer local pipeline, not distributed exactly-once processing.

@@ -43,3 +43,10 @@ bench:
 bench-report:
 	$(PYTHON) scripts/plot_benchmarks.py $(BENCH_OUT) --markdown benchmarks/results/summary.md \
 	  --png benchmarks/results/scaling.png --svg benchmarks/results/scaling.svg
+.PHONY: drift-check
+DRIFT_OLD ?= data/landing/2016Q1
+DRIFT_NEW ?= data/landing/2026Q1
+drift-check:
+	rm -rf -- tmp/drift
+	$(PYTHON) scripts/drift_check.py --old $(DRIFT_OLD) --new $(DRIFT_NEW) \
+	  --work tmp/drift --out tmp/drift/result.json --isolation
